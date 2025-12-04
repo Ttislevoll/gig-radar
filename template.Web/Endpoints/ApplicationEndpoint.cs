@@ -25,6 +25,17 @@ public static class ApplicationEndpoint
                 return Results.Ok();
             });
         
+        group.MapPost("/login",
+            async (RegisterRequest request, IApplicationService appService) =>
+            {
+                var result = await appService.LoginUserASync(request.Email, request.Password);
+
+                if (!result.Succeeded)
+                    return Results.BadRequest(result.Errors);
+
+                return Results.Ok();
+            });
+        
         
     }
 }
