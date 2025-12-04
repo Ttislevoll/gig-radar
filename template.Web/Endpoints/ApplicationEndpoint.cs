@@ -10,9 +10,14 @@ public static class ApplicationEndpoint
     public record RegisterRequest(String Email, String Password);
 
 
-    public static void MapApplicationEndpoints(this IEndpointRouteBuilder app)
+    public static void MapApplicationEndpoints(this IEndpointRouteBuilder app, IWebHostEnvironment env)
     {
         var group = app.MapGroup("/auth");
+
+        if (!env.IsDevelopment())
+        {
+            group.RequireAuthorization();
+        }
 
         group.MapPost("/register",
             async (RegisterRequest request, IApplicationService appService) =>
