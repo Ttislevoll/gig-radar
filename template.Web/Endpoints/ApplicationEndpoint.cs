@@ -33,7 +33,7 @@ public static class ApplicationEndpoint
                 if (!result.Succeeded)
                     return Results.BadRequest(result.Errors);
 
-                return Results.Ok();
+                return Results.Ok(result.AccessToken);
             });
         
         

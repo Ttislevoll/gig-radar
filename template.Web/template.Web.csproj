@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <RootNamespace>template</RootNamespace>
+        <UserSecretsId>15b882ff-1a97-4cd1-8a6e-b3924947ac4f</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

@@ -7,6 +7,7 @@ using Scalar.AspNetCore;
 using template.Application.Abstractions;
 using template.Application.Services;
 using template.Domain.Entities;
+using template.Domain.Entities.Auth;
 using template.Endpoints;
 using template.Infrastructure.Data;
 using template.Infrastructure.Identity;
@@ -16,7 +17,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
-
+builder.Services.AddOptions<JwtOptions>()
+    .BindConfiguration("JwtOptions");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("users-db")));
