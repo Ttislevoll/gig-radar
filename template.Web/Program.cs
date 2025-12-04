@@ -1,18 +1,28 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using template.Application.Abstractions;
+using template.Application.Services;
+using template.Domain.Entities;
 using template.Endpoints;
 using template.Infrastructure.Data;
+using template.Infrastructure.Identity;
+using template.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddScoped<IApplicationService, ApplicationService>();
+
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("users-db")));
 
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
@@ -47,6 +57,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+    await app.InitializeAsync();
 }
 
 
@@ -55,8 +66,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapAuthEndpoints();
-app.MapApplicationEndpoin ts();
+app.MapApplicationEndpoints();
 app.MapAdminEndpoints();
 app.MapUserEndpoints();
 

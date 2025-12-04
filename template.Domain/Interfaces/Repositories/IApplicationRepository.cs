@@ -1,10 +1,11 @@
 using template.Domain;
+using template.Domain.Entities;
 
-namespace template.Infrastructure.Interfaces;
+namespace template.Domain.Interfaces.Repositories;
 
 public interface IApplicationRepository
 {
-    Task<List<User>> GetAllUsers();
+    Task<List<ApplicationUser>> GetAllUsers();
     Task<string> GetAdminData();
     Task<string> GetUserData();
 }
