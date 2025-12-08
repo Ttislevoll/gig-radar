@@ -1,10 +1,8 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using template.Application.Abstractions;
 using template.Application.Interfaces;
@@ -12,6 +10,7 @@ using template.Application.Services;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Endpoints;
+using template.Exceptions;
 using template.Infrastructure.Data;
 using template.Infrastructure.Identity;
 using template.Infrastructure.Persistence;
@@ -20,14 +19,23 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpContextAccessor();
 
+//EXCEPTIONS
+builder.Services.AddProblemDetails(config =>
+    config.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions.TryAdd("requestId", context.HttpContext.TraceIdentifier);
+    });
+builder.Services.AddExceptionHandler<RequestExceptionHandler>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+
+//SERVICES
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
+//AUTHORIZATION
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
 builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearerOptions>();
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("users-db")));
 
 builder.Services.AddIdentity<User, Role>()
     .AddEntityFrameworkStores<AppDbContext>();
@@ -40,6 +48,11 @@ builder.Services.AddAuthentication(options =>
     .AddJwtBearer();
 
 builder.Services.AddAuthorization();
+
+//DB CONTEXT
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("users-db")));
+
 
 builder.Services.AddOpenApi();
 
@@ -67,6 +80,8 @@ app.MapGet("Helloworld", (ClaimsPrincipal principal) =>
 app.MapApplicationEndpoints(app.Environment);
 app.MapAdminEndpoints(app.Environment);
 app.MapUserEndpoints(app.Environment);
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

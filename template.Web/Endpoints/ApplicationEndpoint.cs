@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using template.Application.Abstractions;
 using template.Application.DTOs;
 using template.Domain;
+using template.Exceptions;
 
 namespace template.Endpoints;
 
@@ -26,8 +27,8 @@ public static class ApplicationEndpoint
                 var result = await appService.RegisterUserAsync(request.Email, request.Password);
 
                 if (!result.Succeeded)
-                    return Results.BadRequest(result.Errors);
-
+                    throw new AppExceptions.BadRequestException("Registration failed.", result.Errors);
+                
                 return Results.Ok();
             });
 
