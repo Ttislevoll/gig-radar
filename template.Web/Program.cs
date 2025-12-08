@@ -3,6 +3,12 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using OpenTelemetry;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 using template.Application.Abstractions;
 using template.Application.Interfaces;
@@ -16,6 +22,8 @@ using template.Infrastructure.Identity;
 using template.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
 
 builder.Services.AddHttpContextAccessor();
 
@@ -53,12 +61,28 @@ builder.Services.AddAuthorization();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("users-db")));
 
+//OPEN TELEMETRY
+// builder.Services
+//     .AddOpenTelemetry()
+//     .UseOtlpExporter()                
+//     .WithTracing(t => t
+//         .AddAspNetCoreInstrumentation()
+//         .AddHttpClientInstrumentation()
+//         .AddEntityFrameworkCoreInstrumentation()
+//     )
+//     .WithMetrics(m => m
+//         .AddAspNetCoreInstrumentation()
+//         .AddHttpClientInstrumentation()
+//         .AddRuntimeInstrumentation()
+//     )
+//     .WithLogging();  
 
 builder.Services.AddOpenApi();
-
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
@@ -67,7 +91,7 @@ if (app.Environment.IsDevelopment())
     await app.InitializeAsync();
 }
 
-
+// TEST ENDPOINT
 app.MapGet("Helloworld", (ClaimsPrincipal principal) =>
 {
     var claimsByType = principal.Claims
