@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using template.Domain.Entities;
+using template.Domain.Entities.Auth;
 
 namespace template.Infrastructure.Data;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<User, Role, Guid>(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,6 +18,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         // });
         
         modelBuilder.HasDefaultSchema("identity");
+        modelBuilder.Entity<RefreshToken>(entity => 
+        {
+            entity.HasOne(rt => rt.User)
+                .WithMany()
+                .HasForeignKey(rt => rt.UserId)
+                .IsRequired();
+        });
     }
+    
+    public DbSet<RefreshToken>  RefreshTokens { get; set; }
 }
 

@@ -5,7 +5,7 @@ namespace template.Domain.Interfaces.Repositories;
 
 public interface IApplicationRepository
 {
-    Task<List<ApplicationUser>> GetAllUsers();
+    Task<List<User>> GetAllUsers();
     Task<string> GetAdminData();
     Task<string> GetUserData();
 }

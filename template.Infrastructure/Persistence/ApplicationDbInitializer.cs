@@ -16,13 +16,17 @@ namespace template.Infrastructure.Persistence
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await dbContext.Database.MigrateAsync();
 
-            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<Role>>();
             if (!await roleManager.RoleExistsAsync(Roles.Admin))
-                await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
+            {
+                // FIX 2: Create 'new Role', not 'new IdentityRole'
+                await roleManager.CreateAsync(new Role(Roles.Admin));
+            }
 
             if (!await roleManager.RoleExistsAsync(Roles.User))
-                await roleManager.CreateAsync(new IdentityRole(Roles.User));
+            {
+                await roleManager.CreateAsync(new Role(Roles.User));
+            }
         }
     }
 }

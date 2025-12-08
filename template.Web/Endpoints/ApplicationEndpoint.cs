@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using template.Application.Abstractions;
+using template.Application.DTOs;
 using template.Domain;
 
 namespace template.Endpoints;
 
 public static class ApplicationEndpoint
 {
-    public record RegisterRequest(String Email, String Password);
+    
 
 
     public static void MapApplicationEndpoints(this IEndpointRouteBuilder app, IWebHostEnvironment env)
@@ -29,18 +30,46 @@ public static class ApplicationEndpoint
 
                 return Results.Ok();
             });
-        
+
         group.MapPost("/login",
-            async (RegisterRequest request, IApplicationService appService) =>
+            async (LoginRequest request, IApplicationService appService) =>
             {
-                var result = await appService.LoginUserASync(request.Email, request.Password);
+                var result = await appService.LoginUserAsync(request.Email, request.Password);
 
                 if (!result.Succeeded)
                     return Results.BadRequest(result.Errors);
 
-                return Results.Ok(result.AccessToken);
+                return Results.Ok(new
+                {
+                    AccessToken = result.AccessToken,
+                    RefreshToken = result.RefreshToken
+                });
             });
         
         
+        group.MapPost("/refresh",
+            async (LoginRefreshTokenRequest request, IApplicationService appService) =>
+            {
+                var result = await appService.LoginUserWithRefreshTokenAsync(request.refreshToken);
+
+                if (!result.Succeeded)
+                    return Results.BadRequest(result.Errors);
+
+                return Results.Ok(new
+                {
+                    AccessToken = result.AccessToken,
+                    RefreshToken = result.RefreshToken
+                });
+            });
+        group.MapDelete("/{id:guid}/refresh",
+            async (Guid id, IApplicationService appService) =>
+            {
+                var result = await appService.RevokeRefreshToken(id);
+
+                if (!result)
+                    return Results.BadRequest(result);
+
+                return Results.Ok();
+            });
     }
 }
