@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "template.AppHost", "templat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "template.ServiceDefaults", "template.ServiceDefaults\template.ServiceDefaults.csproj", "{AF5CEFC8-74F6-4806-862D-05A4FE01D1CF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "template.Tests", "template.Tests\template.Tests.csproj", "{1D902AB0-B55F-4464-978F-864A917DDAD1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -47,5 +49,9 @@ Global
 		{AF5CEFC8-74F6-4806-862D-05A4FE01D1CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AF5CEFC8-74F6-4806-862D-05A4FE01D1CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AF5CEFC8-74F6-4806-862D-05A4FE01D1CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D902AB0-B55F-4464-978F-864A917DDAD1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D902AB0-B55F-4464-978F-864A917DDAD1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D902AB0-B55F-4464-978F-864A917DDAD1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D902AB0-B55F-4464-978F-864A917DDAD1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
