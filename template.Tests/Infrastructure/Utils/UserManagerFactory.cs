@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using template.Domain.Entities;
 using template.Infrastructure.Data;
@@ -33,7 +34,7 @@ public static class UserManagerFactory
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
             null!,
-            null!
+            NullLogger<UserManager<User>>.Instance
         );
     }
 }

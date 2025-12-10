@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using template.Application.Abstractions;
 using template.Application.DTOs;
 using template.Application.Interfaces;
 using template.Domain.Entities;
@@ -16,7 +15,7 @@ using template.Infrastructure.Data;
 
 namespace template.Infrastructure.Identity;
 
-public class Registration(
+public class IdentityService(
     UserManager<User> userManager,
     AppDbContext dbContext,
     IOptions<JwtOptions> options,
@@ -64,7 +63,7 @@ public class Registration(
 
         dbContext.RefreshTokens.Add(refreshTokenEntity);
         await dbContext.SaveChangesAsync();
-
+        
         return new AuthResults(true, [], accessToken, refreshTokenEntity.Token);
     }
 

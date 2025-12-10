@@ -1,26 +1,15 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
-using template.Infrastructure.Data;
-using template.Infrastructure.Identity;
 using template.Tests.Infrastructure.Utils;
 
-namespace template.Tests.Infrastructure;
+namespace template.Tests.Infrastructure.IdentityServiceTests;
 
-public class RefreshTokenTests : IClassFixture<DbFixture>
+public class RefreshTokenTests(DbFixture fixture) : IClassFixture<DbFixture>
 {
-    private readonly DbFixture _fixture;
-
-    public RefreshTokenTests(DbFixture fixture)
-    {
-        this._fixture = fixture;
-    }
-    
-    private Registration CreateService(IHttpContextAccessor? accessor = null)
+    private template.Infrastructure.Identity.IdentityService CreateService(IHttpContextAccessor? accessor = null)
     {
         var jwtOptions = Options.Create(new JwtOptions
         {
@@ -30,11 +19,11 @@ public class RefreshTokenTests : IClassFixture<DbFixture>
             Audience = "TestAudience"
         });
         
-        return new Registration(
-            _fixture.UserManager,
-            _fixture.DbContext,
+        return new template.Infrastructure.Identity.IdentityService(
+            fixture.UserManager,
+            fixture.DbContext,
             jwtOptions,
-            accessor ?? _fixture.HttpContextAccessor
+            accessor ?? fixture.HttpContextAccessor
         );
     }
     
@@ -55,7 +44,7 @@ public class RefreshTokenTests : IClassFixture<DbFixture>
             SecurityStamp = Guid.NewGuid().ToString()
         };
 
-        await _fixture.UserManager.CreateAsync(user, "Password123!");
+        await fixture.UserManager.CreateAsync(user, "Password123!");
 
         var refreshToken = new RefreshToken
         {
@@ -65,17 +54,17 @@ public class RefreshTokenTests : IClassFixture<DbFixture>
             ExpiresOnUtc = DateTime.UtcNow.AddDays(1)
         };
 
-        _fixture.DbContext.RefreshTokens.Add(refreshToken);
-        await _fixture.DbContext.SaveChangesAsync();
+        fixture.DbContext.RefreshTokens.Add(refreshToken);
+        await fixture.DbContext.SaveChangesAsync();
 
         // Act
         var result = await service.RevokeRefreshToken(userId);
 
         // Clear the context and force a fresh query
-        _fixture.DbContext.ChangeTracker.Clear();
+        fixture.DbContext.ChangeTracker.Clear();
     
         // Force the context to query the database again
-        var tokensExist = await _fixture.DbContext.RefreshTokens
+        var tokensExist = await fixture.DbContext.RefreshTokens
             .AsNoTracking()
             .AnyAsync(rt => rt.UserId == userId);
 

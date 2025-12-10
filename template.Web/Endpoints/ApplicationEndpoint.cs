@@ -19,14 +19,12 @@ public static class ApplicationEndpoint
         }
 
         group.MapPost("/register",
-            async (
-                RegisterRequest request,
-                IApplicationService appService,
-                ILoggerFactory loggerFactory
-            ) =>
+            async (RegisterRequest request, IApplicationService appService, ILogger<Program> logger) =>
             {
-                var logger = loggerFactory.CreateLogger("Auth.Register");
-                var result = await appService.RegisterUserAsync(request.Email, request.Password, request.ApplicationRole);
+                var result = await appService.RegisterUserAsync(
+                    request.Email,
+                    request.Password,
+                    request.ApplicationRole);
 
                 if (!result.Succeeded)
                 {
@@ -34,7 +32,7 @@ public static class ApplicationEndpoint
                     throw new AppExceptions.BadRequestException("Registration failed.", result.Errors);
                 }
 
-                logger.LogInformation("User {@User} successfully registered", request.Email);
+                logger.LogInformation("User {Email} successfully registered", request.Email);
                 return Results.Ok();
             });
 
@@ -42,10 +40,9 @@ public static class ApplicationEndpoint
             async (
                 LoginRequest request,
                 IApplicationService appService,
-                ILoggerFactory loggerFactory
+                ILogger<Program> logger
             ) =>
             {
-                var logger = loggerFactory.CreateLogger("Auth.Login");
                 var result = await appService.LoginUserAsync(request.Email, request.Password);
 
                 if (!result.Succeeded)
@@ -67,19 +64,16 @@ public static class ApplicationEndpoint
             async (
                 LoginRefreshTokenRequest request,
                 IApplicationService appService,
-                ILoggerFactory loggerFactory
+                ILogger<Program> logger
             ) =>
             {
-                var logger = loggerFactory.CreateLogger("Auth.Refresh");
-
                 var result = await appService.LoginUserWithRefreshTokenAsync(request.RefreshToken);
-
                 if (!result.Succeeded)
                 {
                     logger.LogWarning("Bad request: {@Request}", request);
                     return Results.BadRequest(result.Errors);
                 }
-
+    
                 logger.LogInformation("Successfully logged in with refresh-token");
                 return Results.Ok(new
                 {
@@ -87,16 +81,14 @@ public static class ApplicationEndpoint
                     RefreshToken = result.RefreshToken
                 });
             });
-        
+
         group.MapDelete("/{id:guid}/refresh",
             async (
-                Guid id, 
+                Guid id,
                 IApplicationService appService,
-                ILoggerFactory loggerFactory
-                ) =>
+                ILogger<Program> logger
+            ) =>
             {
-                var logger = loggerFactory.CreateLogger("Auth.Refresh");
-
                 var result = await appService.RevokeRefreshToken(id);
 
                 if (!result)
@@ -104,7 +96,7 @@ public static class ApplicationEndpoint
                     logger.LogWarning("Could not delete refresh-token");
                     return Results.BadRequest(result);
                 }
-                
+
                 logger.LogInformation("Successfully deleted refresh-tokens");
                 return Results.Ok();
             });

@@ -23,7 +23,7 @@ public class DbFixture : IAsyncLifetime
     public UserManager<User> UserManager { get; private set; } = null!;
     public RoleManager<Role> RoleManager{ get; set; } = null!;
     public IHttpContextAccessor HttpContextAccessor { get; set; } = null!;
-    public IOptions<JwtOptions> JwtOptions { get; private set; } = null!;
+    public IOptions<JwtOptions> JwtOptions { get; set; } = null!;
 
     
     public async ValueTask InitializeAsync()

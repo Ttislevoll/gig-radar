@@ -3,14 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
-using template.Infrastructure.Identity;
 using template.Tests.Infrastructure.Utils;
 
-namespace template.Tests.Infrastructure.IdentityService;
+namespace template.Tests.Infrastructure.IdentityServiceTests;
 
-public class RegistrationTests(DbFixture fixture) : IClassFixture<DbFixture>, IAsyncLifetime
+public class RegisterTests(DbFixture fixture) : IClassFixture<DbFixture>, IAsyncLifetime
 {
-    private Registration CreateService(IHttpContextAccessor? accessor = null)
+    private template.Infrastructure.Identity.IdentityService CreateService(IHttpContextAccessor? accessor = null)
     {
         var jwtOptions = Options.Create(new JwtOptions
         {
@@ -20,7 +19,7 @@ public class RegistrationTests(DbFixture fixture) : IClassFixture<DbFixture>, IA
             Audience = "TestAudience"
         });
 
-        return new Registration(
+        return new template.Infrastructure.Identity.IdentityService(
             fixture.UserManager,
             fixture.DbContext,
             jwtOptions,
@@ -56,8 +55,30 @@ public class RegistrationTests(DbFixture fixture) : IClassFixture<DbFixture>, IA
 
         var roles = await fixture.UserManager.GetRolesAsync(createdUser!);
         Assert.Single(roles);
-        Assert.Contains(role, roles);   
+        Assert.Contains(role, roles);
         fixture.DbContext.ChangeTracker.Clear();
+    }
+
+    [Fact]
+    public async Task Register_invalid_role_should_fail()
+    {
+        var userId = Guid.NewGuid();
+        var accessor = HttpContextAccessorFactory.CreateWithUser(userId);
+        var service = CreateService(accessor);
+
+        var user = new User
+        {
+            Id = userId,
+            UserName = $"registertest-{Guid.NewGuid()}@test.com",
+            Email = $"registertest-{Guid.NewGuid()}@test.com",
+            SecurityStamp = Guid.NewGuid().ToString()
+        };
+
+        await fixture.UserManager.CreateAsync(user, "Password123!");
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await fixture.UserManager.AddToRoleAsync(user, "FalseRole");
+        });
     }
 
 
