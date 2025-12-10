@@ -45,7 +45,7 @@ public class IdentityServiceTests : IClassFixture<DbFixture>
     {
         var service = CreateService();
         
-        var role = new IdentityRole<Guid>
+        var role = new Role(Roles.User)
         {
             Id = Guid.NewGuid(),
             Name = Roles.User,

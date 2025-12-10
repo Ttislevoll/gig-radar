@@ -10,7 +10,6 @@ using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Infrastructure.Data;
 using template.Tests.Infrastructure.Utils;
-using template.Tests.Utils;
 
 namespace template.Tests;
 
