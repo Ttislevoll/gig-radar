@@ -26,7 +26,7 @@ public static class ApplicationEndpoint
             ) =>
             {
                 var logger = loggerFactory.CreateLogger("Auth.Register");
-                var result = await appService.RegisterUserAsync(request.Email, request.Password);
+                var result = await appService.RegisterUserAsync(request.Email, request.Password, request.ApplicationRole);
 
                 if (!result.Succeeded)
                 {
@@ -72,7 +72,7 @@ public static class ApplicationEndpoint
             {
                 var logger = loggerFactory.CreateLogger("Auth.Refresh");
 
-                var result = await appService.LoginUserWithRefreshTokenAsync(request.refreshToken);
+                var result = await appService.LoginUserWithRefreshTokenAsync(request.RefreshToken);
 
                 if (!result.Succeeded)
                 {

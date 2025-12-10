@@ -23,11 +23,14 @@ public class IdentityService(
     IHttpContextAccessor httpContextAccessor
 ) : IIdentityService
 {
-    public async Task<RegisterResult> RegisterUserAsync(string email, string password)
+    public async Task<RegisterResult> RegisterUserAsync(string email, string password,
+        ApplicationRoleType applicationRole)
     {
         using var transaction = await dbContext.Database.BeginTransactionAsync();
-        try 
+        try
         {
+            var applicationRoleString = MapRole(applicationRole);
+
             var user = new User { UserName = email, Email = email };
             var result = await userManager.CreateAsync(user, password);
 
@@ -36,7 +39,7 @@ public class IdentityService(
                 return new RegisterResult(false, result.Errors.Select(e => e.Description));
             }
 
-            await userManager.AddToRoleAsync(user, Roles.User);
+            await userManager.AddToRoleAsync(user, applicationRoleString);
             await transaction.CommitAsync();
 
             return new RegisterResult(true, []);
@@ -83,11 +86,11 @@ public class IdentityService(
             await dbContext.SaveChangesAsync();
             return new AuthResults(false, ["Refresh token has expired"]);
         }
-        
+
         var user = existingToken.User;
         if (user is null) return new AuthResults(false, ["User not found"]);
 
-        
+
         dbContext.RefreshTokens.Remove(existingToken);
 
         var newRefreshTokenEntity = CreateRefreshTokenEntity(user);
@@ -113,9 +116,9 @@ public class IdentityService(
         [
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) 
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         ];
-        
+
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
 
         var tokenDescriptor = new SecurityTokenDescriptor
@@ -126,10 +129,10 @@ public class IdentityService(
             Issuer = options.Value.Issuer,
             Audience = options.Value.Audience,
         };
-        
+
         var tokenHandler = new JwtSecurityTokenHandler();
         var token = tokenHandler.CreateToken(tokenDescriptor);
-        
+
         return tokenHandler.WriteToken(token);
     }
 
@@ -148,9 +151,9 @@ public class IdentityService(
     {
         if (userId != GetCurrentUserId())
         {
-            throw new ApplicationException("Invalid operation") ;
+            throw new ApplicationException("Invalid operation");
         }
-        
+
         await dbContext.RefreshTokens
             .Where(r => r.UserId == userId)
             .ExecuteDeleteAsync();
@@ -164,5 +167,14 @@ public class IdentityService(
         return Guid.TryParse(idString, out Guid parsedGuid) ? parsedGuid : null;
     }
 
-    
+    private static string MapRole(ApplicationRoleType role) =>
+        role switch
+        {
+            ApplicationRoleType.Admin => ApplicationRole.Admin,
+            ApplicationRoleType.User => ApplicationRole.User,
+            ApplicationRoleType.FinanceUser => ApplicationRole.Industry.FinanceUser,
+            ApplicationRoleType.OperationUser => ApplicationRole.Industry.OperationUser,
+            ApplicationRoleType.AdministratorUser => ApplicationRole.Industry.AdministratorUser,
+            _ => throw new ArgumentOutOfRangeException(nameof(role))
+        };
 }

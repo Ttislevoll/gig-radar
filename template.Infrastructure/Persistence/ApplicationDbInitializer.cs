@@ -17,11 +17,11 @@ namespace template.Infrastructure.Persistence
             await dbContext.Database.MigrateAsync();
 
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<Role>>();
-            await EnsureRoleExists(roleManager, Roles.Admin);
-            await EnsureRoleExists(roleManager, Roles.User);
-            await EnsureRoleExists(roleManager, Roles.Industry.FinanceUser);
-            await EnsureRoleExists(roleManager, Roles.Industry.OperationUser);
-            await EnsureRoleExists(roleManager, Roles.Industry.AdministratorUser);
+            await EnsureRoleExists(roleManager, ApplicationRole.Admin);
+            await EnsureRoleExists(roleManager, ApplicationRole.User);
+            await EnsureRoleExists(roleManager, ApplicationRole.Industry.FinanceUser);
+            await EnsureRoleExists(roleManager, ApplicationRole.Industry.OperationUser);
+            await EnsureRoleExists(roleManager, ApplicationRole.Industry.AdministratorUser);
         }
         
         private static async Task EnsureRoleExists(RoleManager<Role> roleManager, string roleName)

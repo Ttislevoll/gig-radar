@@ -10,7 +10,7 @@ public static class AdminEndpoints
 
         if (!env.IsDevelopment())
         {
-            group.RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
+            group.RequireAuthorization(policy => policy.RequireRole(ApplicationRole.Admin));
         }
 
         group.MapGet("/", GetForecast)

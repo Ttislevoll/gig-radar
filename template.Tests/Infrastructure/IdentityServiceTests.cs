@@ -45,17 +45,15 @@ public class IdentityServiceTests : IClassFixture<DbFixture>
     {
         var service = CreateService();
         
-        var role = new Role(Roles.User)
+        var role = new Role(ApplicationRole.User)
         {
-            Id = Guid.NewGuid(),
-            Name = Roles.User,
-            NormalizedName = Roles.User.ToUpper()
+            Id = Guid.NewGuid()
         };
 
         _fixture.DbContext.Roles.Add(role);
         await _fixture.DbContext.SaveChangesAsync();
         
-        await service.RegisterUserAsync("ref@test.com", "Password123!");
+        await service.RegisterUserAsync("ref@test.com", "Password123!", ApplicationRoleType.User);
         var initial = await service.LoginUserAsync("ref@test.com", "Password123!");
 
         var result = await service.LoginUserWithRefreshTokenAsync(initial.RefreshToken!);

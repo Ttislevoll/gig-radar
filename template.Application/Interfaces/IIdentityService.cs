@@ -1,10 +1,11 @@
 using template.Application.DTOs;
+using template.Domain.Entities;
 
 namespace template.Application.Interfaces;
 
 public interface IIdentityService
 {
-    Task<RegisterResult> RegisterUserAsync(string email, string password);
+    Task<RegisterResult> RegisterUserAsync(string email, string password, ApplicationRoleType applicationRole);
     Task<AuthResults> LoginUserAsync(string email, string password);
     
     Task<AuthResults> LoginUserWithRefreshTokenAsync(string refreshToken);

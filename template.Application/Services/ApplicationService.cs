@@ -1,14 +1,15 @@
 using template.Application.Abstractions;
 using template.Application.DTOs;
 using template.Application.Interfaces;
+using template.Domain.Entities;
 
 namespace template.Application.Services;
 
 public class ApplicationService(IIdentityService identity) : IApplicationService
 {
-    public async Task<RegisterResult> RegisterUserAsync(string email, string password)
+    public async Task<RegisterResult> RegisterUserAsync(string email, string password, ApplicationRoleType applicationRole)
     {
-        return await identity.RegisterUserAsync(email, password);
+        return await identity.RegisterUserAsync(email, password, applicationRole);
     }
 
     public async Task<AuthResults> LoginUserAsync(string email, string password)
