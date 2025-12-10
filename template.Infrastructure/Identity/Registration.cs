@@ -16,7 +16,7 @@ using template.Infrastructure.Data;
 
 namespace template.Infrastructure.Identity;
 
-public class IdentityService(
+public class Registration(
     UserManager<User> userManager,
     AppDbContext dbContext,
     IOptions<JwtOptions> options,
@@ -172,9 +172,9 @@ public class IdentityService(
         {
             ApplicationRoleType.Admin => ApplicationRole.Admin,
             ApplicationRoleType.User => ApplicationRole.User,
-            ApplicationRoleType.FinanceUser => ApplicationRole.Industry.FinanceUser,
-            ApplicationRoleType.OperationUser => ApplicationRole.Industry.OperationUser,
-            ApplicationRoleType.AdministratorUser => ApplicationRole.Industry.AdministratorUser,
+            ApplicationRoleType.IndustryFinanceUser => ApplicationRole.Industry.FinanceUser,
+            ApplicationRoleType.IndustryOperationUser => ApplicationRole.Industry.OperationUser,
+            ApplicationRoleType.IndustrySuperUser => ApplicationRole.Industry.SuperUser,
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 }

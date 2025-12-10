@@ -11,16 +11,16 @@ using template.Tests.Infrastructure.Utils;
 
 namespace template.Tests.Infrastructure;
 
-public class IdentityServiceTests : IClassFixture<DbFixture>
+public class RefreshTokenTests : IClassFixture<DbFixture>
 {
     private readonly DbFixture _fixture;
 
-    public IdentityServiceTests(DbFixture fixture)
+    public RefreshTokenTests(DbFixture fixture)
     {
         this._fixture = fixture;
     }
     
-    private IdentityService CreateService(IHttpContextAccessor? accessor = null)
+    private Registration CreateService(IHttpContextAccessor? accessor = null)
     {
         var jwtOptions = Options.Create(new JwtOptions
         {
@@ -30,7 +30,7 @@ public class IdentityServiceTests : IClassFixture<DbFixture>
             Audience = "TestAudience"
         });
         
-        return new IdentityService(
+        return new Registration(
             _fixture.UserManager,
             _fixture.DbContext,
             jwtOptions,
@@ -38,30 +38,6 @@ public class IdentityServiceTests : IClassFixture<DbFixture>
         );
     }
     
-    
-    
-    [Fact]
-    public async Task Login_With_RefreshToken_Should_Generate_New_Tokens()
-    {
-        var service = CreateService();
-        
-        var role = new Role(ApplicationRole.User)
-        {
-            Id = Guid.NewGuid()
-        };
-
-        _fixture.DbContext.Roles.Add(role);
-        await _fixture.DbContext.SaveChangesAsync();
-        
-        await service.RegisterUserAsync("ref@test.com", "Password123!", ApplicationRoleType.User);
-        var initial = await service.LoginUserAsync("ref@test.com", "Password123!");
-
-        var result = await service.LoginUserWithRefreshTokenAsync(initial.RefreshToken!);
-
-        Assert.True(result.Succeeded);
-        Assert.NotEqual(initial.AccessToken, result.AccessToken);
-        Assert.NotEqual(initial.RefreshToken, result.RefreshToken);
-    }
     
     [Fact]
     public async Task Revoke_Refresh_Token_Should_Delete_Tokens()

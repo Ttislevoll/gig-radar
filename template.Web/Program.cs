@@ -39,7 +39,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 
 //SERVICES
-builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddScoped<IIdentityService, Registration>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
 //AUTHORIZATION

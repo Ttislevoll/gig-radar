@@ -21,7 +21,7 @@ namespace template.Infrastructure.Persistence
             await EnsureRoleExists(roleManager, ApplicationRole.User);
             await EnsureRoleExists(roleManager, ApplicationRole.Industry.FinanceUser);
             await EnsureRoleExists(roleManager, ApplicationRole.Industry.OperationUser);
-            await EnsureRoleExists(roleManager, ApplicationRole.Industry.AdministratorUser);
+            await EnsureRoleExists(roleManager, ApplicationRole.Industry.SuperUser);
         }
         
         private static async Task EnsureRoleExists(RoleManager<Role> roleManager, string roleName)
