@@ -1,0 +1,7 @@
+﻿services:
+  template:
+    image: template
+    build:
+      context: .
+      dockerfile: template/Dockerfile
+
