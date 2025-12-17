@@ -1,7 +1,7 @@
 using template.Application.DTOs;
 using template.Domain.Entities;
 
-namespace template.Application.Interfaces;
+namespace template.Infrastructure.Interfaces;
 
 public interface IIdentityService
 {

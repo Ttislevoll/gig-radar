@@ -44,7 +44,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\template.Application\template.Application.csproj" />
       <ProjectReference Include="..\template.Infrastructure\template.Infrastructure.csproj" />
       <ProjectReference Include="..\template.ServiceDefaults\template.ServiceDefaults.csproj" />
     </ItemGroup>

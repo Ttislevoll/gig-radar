@@ -5,24 +5,17 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using OpenTelemetry;
-using OpenTelemetry.Exporter;
-using OpenTelemetry.Logs;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
-using template.Application.Abstractions;
-using template.Application.Interfaces;
-using template.Application.Services;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Endpoints;
 using template.Exceptions;
 using template.Infrastructure.Data;
 using template.Infrastructure.Identity;
+using template.Infrastructure.Interfaces;
 using template.Infrastructure.Persistence;
 using template.Middleware;
 using template.ServiceDefaults;
@@ -65,10 +58,10 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 //SERVICES
 builder.Services.AddScoped<IIdentityService, IdentityService>();
-builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
 //AUTHORIZATION
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
+
 builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearerOptions>();
 
 builder.Services.AddIdentity<User, Role>()
@@ -79,8 +72,30 @@ builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
         options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+
     })
-    .AddJwtBearer();
+    .AddJwtBearer(options =>
+    {
+        var provider = builder.Services.BuildServiceProvider();
+        var jwtOptions = provider.GetRequiredService<IOptions<JwtOptions>>().Value;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtOptions.SecretKey)
+            ),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 
 builder.Services.AddAuthorization();
 
@@ -91,6 +106,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
+
+
+//CORS
+
+builder.Services.AddCors(o => o.AddPolicy("MyPolicy", builder =>
+{
+    builder.WithOrigins("http://localhost:5173")
+        .AllowAnyMethod()
+        .AllowAnyHeader();
+
+}));
 
 
 var app = builder.Build();
@@ -104,6 +130,9 @@ if (app.Environment.IsDevelopment())
     await app.InitializeAsync();
 }
 
+
+
+
 // TEST ENDPOINT
 app.MapGet("Helloworld", (ClaimsPrincipal principal) =>
 {
@@ -114,6 +143,8 @@ app.MapGet("Helloworld", (ClaimsPrincipal principal) =>
     return Results.Ok(claimsByType);
 }).RequireAuthorization();
 
+
+
 app.MapApplicationEndpoints(app.Environment);
 app.MapAdminEndpoints(app.Environment);
 app.MapUserEndpoints(app.Environment);
@@ -121,6 +152,8 @@ app.MapUserEndpoints(app.Environment);
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.UseCors("MyPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();

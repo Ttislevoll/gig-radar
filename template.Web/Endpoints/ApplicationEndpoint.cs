@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
-using template.Application.Abstractions;
 using template.Application.DTOs;
-using template.Domain;
 using template.Exceptions;
+using template.Infrastructure.Interfaces;
+using LoginRequest = Microsoft.AspNetCore.Identity.Data.LoginRequest;
 
 namespace template.Endpoints;
 
@@ -13,15 +13,16 @@ public static class ApplicationEndpoint
     {
         var group = app.MapGroup("/auth");
 
-        if (!env.IsDevelopment())
-        {
-            group.RequireAuthorization();
-        }
+        // if (!env.IsDevelopment())
+        // {
+        //     group.RequireAuthorization();
+        // }
 
         group.MapPost("/register",
-            async (RegisterRequest request, IApplicationService appService, ILogger<Program> logger) =>
+            async (RegisterRequest request, IIdentityService identityService, ILogger<Program> logger) =>
             {
-                var result = await appService.RegisterUserAsync(
+                
+                var result = await identityService.RegisterUserAsync(
                     request.Email,
                     request.Password,
                     request.ApplicationRole);
@@ -34,16 +35,16 @@ public static class ApplicationEndpoint
 
                 logger.LogInformation("User {Email} successfully registered", request.Email);
                 return Results.Ok();
-            });
+            }).RequireAuthorization();
 
         group.MapPost("/login",
             async (
                 LoginRequest request,
-                IApplicationService appService,
+                IIdentityService identityService,
                 ILogger<Program> logger
             ) =>
             {
-                var result = await appService.LoginUserAsync(request.Email, request.Password);
+                var result = await identityService.LoginUserAsync(request.Email, request.Password);
 
                 if (!result.Succeeded)
                 {
@@ -63,11 +64,11 @@ public static class ApplicationEndpoint
         group.MapPost("/refresh",
             async (
                 LoginRefreshTokenRequest request,
-                IApplicationService appService,
+                IIdentityService identityService,
                 ILogger<Program> logger
             ) =>
             {
-                var result = await appService.LoginUserWithRefreshTokenAsync(request.RefreshToken);
+                var result = await identityService.LoginUserWithRefreshTokenAsync(request.RefreshToken);
                 if (!result.Succeeded)
                 {
                     logger.LogWarning("Bad request: {@Request}", request);
@@ -85,11 +86,11 @@ public static class ApplicationEndpoint
         group.MapDelete("/{id:guid}/refresh",
             async (
                 Guid id,
-                IApplicationService appService,
+                IIdentityService identityService,
                 ILogger<Program> logger
             ) =>
             {
-                var result = await appService.RevokeRefreshToken(id);
+                var result = await identityService.RevokeRefreshToken(id);
 
                 if (!result)
                 {
@@ -99,6 +100,6 @@ public static class ApplicationEndpoint
 
                 logger.LogInformation("Successfully deleted refresh-tokens");
                 return Results.Ok();
-            });
+            }).RequireAuthorization();
     }
 }

@@ -8,10 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using template.Application.DTOs;
-using template.Application.Interfaces;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Infrastructure.Data;
+using template.Infrastructure.Interfaces;
 
 namespace template.Infrastructure.Identity;
 
