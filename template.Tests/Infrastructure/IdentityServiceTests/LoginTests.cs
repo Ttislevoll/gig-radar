@@ -86,9 +86,9 @@ public class LoginTests(DbFixture fixture) : IClassFixture<DbFixture>
         Assert.Contains("Invalid credentials", result.Errors);
     }
 
-    private template.Infrastructure.Identity.IdentityService CreateService(IHttpContextAccessor accessor)
+    private Application.Services.IdentityService CreateService(IHttpContextAccessor accessor)
     {
-        return new template.Infrastructure.Identity.IdentityService(
+        return new Application.Services.IdentityService(
             fixture.UserManager,
             fixture.DbContext,
             fixture.JwtOptions,

@@ -1,6 +1,6 @@
 using template.Domain.Entities;
 
-namespace template.Application.DTOs;
+namespace template.Domain.DTOs;
 
 public class LoginRequest
 {

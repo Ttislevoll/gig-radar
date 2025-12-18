@@ -1,22 +1,22 @@
-using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
+using template.Application.Interfaces;
+using template.Application.Services;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Endpoints;
 using template.Exceptions;
 using template.Infrastructure.Data;
-using template.Infrastructure.Identity;
 using template.Infrastructure.Interfaces;
 using template.Infrastructure.Persistence;
+using template.Infrastructure.Repository;
 using template.Middleware;
 using template.ServiceDefaults;
 
@@ -58,6 +58,10 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 //SERVICES
 builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>(); 
+
+
 
 //AUTHORIZATION
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));

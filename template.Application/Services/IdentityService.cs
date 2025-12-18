@@ -7,13 +7,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using template.Application.DTOs;
+using template.Application.Interfaces;
+using template.Domain.DTOs;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Infrastructure.Data;
-using template.Infrastructure.Interfaces;
 
-namespace template.Infrastructure.Identity;
+namespace template.Application.Services;
 
 public class IdentityService(
     UserManager<User> userManager,
@@ -25,7 +25,7 @@ public class IdentityService(
     public async Task<RegisterResult> RegisterUserAsync(string email, string password,
         ApplicationRoleType applicationRole)
     {
-        using var transaction = await dbContext.Database.BeginTransactionAsync();
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         try
         {
             var applicationRoleString = MapRole(applicationRole);
@@ -57,13 +57,17 @@ public class IdentityService(
         if (user is null || !await userManager.CheckPasswordAsync(user, password))
             return new AuthResults(false, ["Invalid credentials"]);
 
-        var accessToken = await GenerateJwtAccessTokenAsync(user);
+        var roles = await userManager.GetRolesAsync(user);
+
+        var accessToken = await GenerateJwtAccessTokenAsync(user, roles.Contains(ApplicationRole.Admin)
+            ? TokenType.Admin
+            : TokenType.Customer);
 
         var refreshTokenEntity = CreateRefreshTokenEntity(user);
 
         dbContext.RefreshTokens.Add(refreshTokenEntity);
         await dbContext.SaveChangesAsync();
-        
+
         return new AuthResults(true, [], accessToken, refreshTokenEntity.Token);
     }
 
@@ -87,8 +91,8 @@ public class IdentityService(
         }
 
         var user = existingToken.User;
-        if (user is null) return new AuthResults(false, ["User not found"]);
 
+        var roles = await userManager.GetRolesAsync(user);
 
         dbContext.RefreshTokens.Remove(existingToken);
 
@@ -97,13 +101,18 @@ public class IdentityService(
 
         await dbContext.SaveChangesAsync();
 
-        var newAccessToken = await GenerateJwtAccessTokenAsync(user);
+        var newAccessToken = await GenerateJwtAccessTokenAsync(user, roles.Contains(ApplicationRole.Admin)
+            ? TokenType.Admin
+            : TokenType.Customer);
 
         return new AuthResults(true, [], newAccessToken, newRefreshTokenEntity.Token);
     }
 
 
-    private async Task<string> GenerateJwtAccessTokenAsync(User user)
+    private async Task<string> GenerateJwtAccessTokenAsync(
+        User user,
+        TokenType tokenType,
+        Guid? impersonatedByAdminId = null)
     {
         var roles = await userManager.GetRolesAsync(user);
 
@@ -115,10 +124,17 @@ public class IdentityService(
         [
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new("typ", tokenType.ToString().ToLower())
         ];
 
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
+
+        if (tokenType == TokenType.Impersonation && impersonatedByAdminId != null)
+        {
+            claims.Add(new Claim("impersonatedBy", impersonatedByAdminId.Value.ToString()));
+        }
+
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -158,6 +174,46 @@ public class IdentityService(
             .ExecuteDeleteAsync();
 
         return true;
+    }
+
+    public async Task<AuthResults> ImpersonationLoginAsync(ImpersonationRequest  request)
+    {
+        var admin = await userManager.FindByIdAsync(request.AdminId.ToString());
+        if (admin == null)
+            return new AuthResults(false, ["Admin not found"]);
+
+        if (!await userManager.IsInRoleAsync(admin, ApplicationRole.Admin))
+            return new AuthResults(false, ["Not authorized"]);
+
+        var customer = await userManager.FindByIdAsync(request.CustomerId.ToString());
+        if (customer == null)
+            return new AuthResults(false, ["Customer not found"]);
+
+        if (await userManager.IsInRoleAsync(customer, ApplicationRole.Admin))
+            return new AuthResults(false, ["Cannot impersonate another admin"]);
+
+        var accessToken = await GenerateJwtAccessTokenAsync(
+            customer,
+            TokenType.Impersonation,
+            impersonatedByAdminId: admin.Id
+        );
+
+        var refreshToken = CreateRefreshTokenEntity(customer);
+        dbContext.RefreshTokens.Add(refreshToken);
+
+        dbContext.ImpersonationAudits.Add(new ImpersonationAudit
+        {
+            AdminId = admin.Id,
+            CustomerId = customer.Id,
+            StartedAtUtc = DateTime.UtcNow,
+            Reason = request.Reason,
+            IpAddress = request.IpAddress,
+            UserAgent = request.UserAgent,
+        });
+
+        await dbContext.SaveChangesAsync();
+
+        return new AuthResults(true, [], accessToken, refreshToken.Token);
     }
 
     private Guid? GetCurrentUserId()
