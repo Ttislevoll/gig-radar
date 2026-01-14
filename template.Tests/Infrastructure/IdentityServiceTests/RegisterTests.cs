@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using template.Application.Services;
 using template.Domain.Entities;
 using template.Domain.Entities.Auth;
 using template.Tests.Infrastructure.Utils;
@@ -10,7 +9,7 @@ namespace template.Tests.Infrastructure.IdentityServiceTests;
 
 public class RegisterTests(DbFixture fixture) : IClassFixture<DbFixture>, IAsyncLifetime
 {
-    private IdentityService CreateService(IHttpContextAccessor? accessor = null)
+    private template.Infrastructure.Identity.IdentityService CreateService(IHttpContextAccessor? accessor = null)
     {
         var jwtOptions = Options.Create(new JwtOptions
         {
@@ -20,7 +19,7 @@ public class RegisterTests(DbFixture fixture) : IClassFixture<DbFixture>, IAsync
             Audience = "TestAudience"
         });
 
-        return new IdentityService(
+        return new template.Infrastructure.Identity.IdentityService(
             fixture.UserManager,
             fixture.DbContext,
             jwtOptions,

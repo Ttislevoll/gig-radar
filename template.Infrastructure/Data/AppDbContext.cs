@@ -26,32 +26,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
                 .HasForeignKey(rt => rt.UserId)
                 .IsRequired();
         });
-        
-        modelBuilder.Entity<ImpersonationAudit>(entity =>
-        {
-            entity.ToTable("ImpersonationAudits");
-
-            entity.HasKey(x => x.Id);
-
-            entity.HasOne(x => x.Admin)
-                .WithMany()
-                .HasForeignKey(x => x.AdminId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(x => x.Customer)
-                .WithMany()
-                .HasForeignKey(x => x.CustomerId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.Property(x => x.StartedAtUtc)
-                .IsRequired();
-
-            entity.Property(x => x.Reason)
-                .HasMaxLength(512);
-        });
     }
     
     public DbSet<RefreshToken>  RefreshTokens { get; set; }
-    public DbSet<ImpersonationAudit> ImpersonationAudits => Set<ImpersonationAudit>();
 }
 

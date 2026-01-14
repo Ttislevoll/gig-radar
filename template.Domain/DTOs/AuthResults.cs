@@ -1,4 +1,4 @@
-namespace template.Domain.DTOs;
+namespace template.Application.DTOs;
 
 public record AuthResults(
     bool Succeeded, 

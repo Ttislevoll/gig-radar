@@ -1,5 +1,3 @@
-using System.Security.Claims;
-using template.Application.Interfaces;
 using template.Domain.Entities;
 
 namespace template.Endpoints;
@@ -10,32 +8,17 @@ public static class AdminEndpoints
     {
         var group = app.MapGroup("/admin");
 
+        if (!env.IsDevelopment())
+        {
+            group.RequireAuthorization(policy => policy.RequireRole(ApplicationRole.Admin));
+        }
 
-        group.RequireAuthorization(policy =>
-            {
-                policy.RequireRole(ApplicationRole.Admin);
-                //Used to block admin endpoint when impersonating
-                policy.RequireClaim("typ", "admin");
-            }
-        );
+        group.MapGet("/", GetForecast)
+            .WithName("GetAdminData");
+    }
 
-
-        group.MapGet("/users",
-            async (
-                IAdminService adminService,
-                ILogger<Program> logger
-            ) =>
-            {
-                var users = await adminService.GetAllCustomerUsersAsync();
-
-                if (users.Count == 0)
-                {
-                    logger.LogWarning("No users found");
-                    return Results.NotFound(new { message = "No users found" });
-                }
-
-                logger.LogInformation("Fetched {Count} users", users.Count);
-                return Results.Ok(new { users });
-            });
+    private static String GetForecast()
+    {
+        return "Admin data";
     }
 }

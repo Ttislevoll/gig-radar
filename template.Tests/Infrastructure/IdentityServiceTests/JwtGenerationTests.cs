@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using template.Application.Services;
 using template.Domain.Entities.Auth;
+using template.Infrastructure.Identity;
 
-namespace template.Tests.Infrastructure.IdentityServiceTests;
+namespace template.Tests.Infrastructure.IdentityService;
 
 public class JwtGenerationTests(DbFixture fixture) : IClassFixture<DbFixture>
 {
-    private IdentityService CreateService(IHttpContextAccessor? accessor = null)
+    private template.Infrastructure.Identity.IdentityService CreateService(IHttpContextAccessor? accessor = null)
     {
         var jwtOptions = Options.Create(new JwtOptions
         {
@@ -17,7 +17,7 @@ public class JwtGenerationTests(DbFixture fixture) : IClassFixture<DbFixture>
             Audience = "TestAudience"
         });
         
-        return new Application.Services.IdentityService(
+        return new template.Infrastructure.Identity.IdentityService(
             fixture.UserManager,
             fixture.DbContext,
             jwtOptions,
