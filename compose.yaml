@@ -1,7 +1,7 @@
 ﻿services:
-  template:
-    image: template
+  gigradar:
+    image: gigradar
     build:
       context: .
-      dockerfile: template/Dockerfile
+      dockerfile: gigradar/Dockerfile
 
